@@ -26,7 +26,7 @@ COPY . /user_service
 WORKDIR /user_service
 
 # Set the PYTHONPATH environment variable
-ENV PYTHONPATH=/user_service/app
+ENV PYTHONPATH=/user_service/src
 
 # Copy the Alembic configuration file
 COPY alembic.ini /user_service/alembic.ini
