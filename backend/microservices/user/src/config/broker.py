@@ -34,4 +34,5 @@ class BrokerConfig(BaseConfig):
             user=env_var("RABBITMQ_USER", default="rabbitmq_user"),
             password=env_var("RABBITMQ_PASS", default="rabbitmq_password"),
             vhost=env_var("RABBITMQ_VHOST", default="/"),
-            ssl=env_var("RABBITMQ_SSL_CONNECTION", default=False, cast
+            ssl=env_var("RABBITMQ_SSL_CONNECTION", default=False, cast_type=lambda s: isinstance(s, str) and s.lower() in ['true', '1']),
+        )
