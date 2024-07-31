@@ -79,7 +79,7 @@ class DatabaseRepository(BaseRepository):
                 casted_instances = [instance.to_dto() for instance in model_instances]
                 return casted_instances[0] if len(casted_instances) == 1 else casted_instances
         except Exception as e:
-            payload = dict(dto=[dto.dict() for dto in dto_instances])
+            payload = dict(dto=[dto.to_dict() for dto in dto_instances])
             get_logger().error(ErrorCodes.DB_INSERT_ERROR.value, payload=payload)
             await handle_exception(e=e, error_code=ErrorCodes.DB_INSERT_ERROR, payload=payload)
 

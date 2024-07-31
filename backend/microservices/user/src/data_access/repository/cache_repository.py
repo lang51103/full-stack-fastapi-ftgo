@@ -30,23 +30,57 @@ class CacheRepository(BaseRepository):
             await handle_exception(e=e, error_code=ErrorCodes.CACHE_CONNECTION_ERROR, payload=payload)
 
     @classmethod
-    async def fetch(cls, keys: Union[List[str], str]) -> Union[str, dict, None, List[Union[str, dict, None]]]:
+    async def fetch(
+        cls,
+        keys: Union[List[str], str],
+        data_type: str = "string",
+        fields: Union[List[str], str] = None
+    ) -> Union[str, dict, None, List[Union[str, dict, None]]]:
         try:
             single_fetch = isinstance(keys, str)
             to_fetch_keys = [keys] if single_fetch else keys
+            to_fetch_fields = [fields] if isinstance(fields, str) else fields
+            
             async with cls._data_access.get_or_create_session() as session:
                 pipeline = session.pipeline()
-                for key in to_fetch_keys:
-                    pipeline.get(cls._prefixed_key(key))
+                
+                if data_type == "hash":
+                    if to_fetch_fields:  # Fetch specific fields
+                        for key, field in zip(to_fetch_keys, to_fetch_fields):
+                            pipeline.hget(cls._prefixed_key(key), field)
+                    else:  # Fetch entire hash
+                        for key in to_fetch_keys:
+                            pipeline.hgetall(cls._prefixed_key(key))
+                elif data_type == "list":
+                    for key in to_fetch_keys:
+                        pipeline.lrange(cls._prefixed_key(key), 0, -1)
+                else:  # Default to string
+                    for key in to_fetch_keys:
+                        pipeline.get(cls._prefixed_key(key))
+                
                 values = await pipeline.execute()
-                deserialized_values = [cls._deserialize_value(value) if value else None for value in values]
+                
+                if data_type == "hash":
+                    deserialized_values = []
+                    for value_dict in values:
+                        if value_dict:
+                            deserialized_dict = {key: cls._deserialize_value(value) if value else None for key, value in value_dict.items()}
+                            deserialized_values.append(deserialized_dict)
+                        else:
+                            deserialized_values.append(None)
+                else:
+                    deserialized_values = [
+                        cls._deserialize_value(value) if value else None
+                        for value in values
+                    ]
+                
                 return deserialized_values[0] if single_fetch else deserialized_values
+            
         except Exception as e:
-            payload = {"keys": keys}
+            payload = {"keys": keys, "fields": fields}
             get_logger().error(ErrorCodes.CACHE_FETCH_ERROR.value, payload=payload)
             await handle_exception(e=e, error_code=ErrorCodes.CACHE_FETCH_ERROR, payload=payload)
 
-    
     @classmethod
     async def update(
         cls,
@@ -62,6 +96,7 @@ class CacheRepository(BaseRepository):
         keys: Union[str, List[str]],
         values: Union[str, dict, List[Union[str, dict]]],
         ttl: Optional[int] = None,
+        data_type: str = "string"
     ) -> None:
         to_insert_keys = [keys] if isinstance(keys, str) else keys
         to_insert_values = [values] if not isinstance(values, list) else values
@@ -71,7 +106,14 @@ class CacheRepository(BaseRepository):
             async with cls._data_access.get_or_create_session() as session:
                 pipeline = session.pipeline()
                 for key, value in zip(to_insert_keys, to_insert_values):
-                    pipeline.set(cls._prefixed_key(key), cls._serialize_value(value), ex=ttl)
+                    if data_type == "hash" and isinstance(value, dict):
+                        for field, val in value.items():
+                            pipeline.hset(cls._prefixed_key(key), field, cls._serialize_value(val))
+                    elif data_type == "list" and isinstance(value, list):
+                        for item in value:
+                            pipeline.rpush(cls._prefixed_key(key), cls._serialize_value(item))
+                    else:
+                        pipeline.set(cls._prefixed_key(key), cls._serialize_value(value), ex=ttl)
                 await pipeline.execute()
         except Exception as e:
             payload = {"keys": keys, "values": values, "ttl": ttl}
@@ -79,18 +121,32 @@ class CacheRepository(BaseRepository):
             await handle_exception(e=e, error_code=ErrorCodes.CACHE_INSERT_ERROR, payload=payload)
 
     @classmethod
-    async def delete(cls, keys: Union[List[str], str]) -> None:
+    async def delete(
+        cls,
+        keys: Union[List[str], str],
+        data_type: str = "string",
+        fields: Optional[Union[str, List[str]]] = None
+    ) -> None:
         try:
             to_delete_keys = [keys] if isinstance(keys, str) else keys
             async with cls._data_access.get_or_create_session() as session:
                 pipeline = session.pipeline()
-                for key in to_delete_keys:
-                    pipeline.delete(cls._prefixed_key(key))
+                if data_type == "hash" and fields:
+                    for key in to_delete_keys:
+                        if isinstance(fields, str):
+                            fields_to_delete = [fields]
+                        else:
+                            fields_to_delete = fields
+                        pipeline.hdel(cls._prefixed_key(key), *fields_to_delete)
+                else:
+                    for key in to_delete_keys:
+                        pipeline.delete(cls._prefixed_key(key))
                 await pipeline.execute()
         except Exception as e:
-            payload = {"keys": keys}
+            payload = {"keys": keys, "fields": fields}
             get_logger().error(ErrorCodes.CACHE_DELETE_ERROR.value, payload=payload)
             await handle_exception(e=e, error_code=ErrorCodes.CACHE_DELETE_ERROR, payload=payload)
+
 
     @classmethod
     async def expire(cls, keys: Union[str, List[str]], ttl: int) -> None:
@@ -133,7 +189,7 @@ class CacheRepository(BaseRepository):
     def _deserialize_value(cls, value: str) -> Union[str, dict]:
         try:
             return json.loads(value)
-        except json.JSONDecodeError:
+        except Exception as e:
             return value
 
     @classmethod
