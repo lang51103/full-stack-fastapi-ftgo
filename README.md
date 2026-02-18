@@ -1,160 +1,82 @@
+# FTGO — Full Stack FastAPI Food Delivery
 
-# **🍕 Full-stack Microservice-Based Food Delivery Application**
+This repository contains a full-stack example food-delivery system built with FastAPI (Python) microservices and a Vue.js frontend.
 
-<p align="center">
-    <img src="https://img.shields.io/badge/FastAPI-009688.svg?style=for-the-badge&logo=FastAPI&logoColor=white" alt="FastAPI">
-    <img src="https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python">
-    <img src="https://img.shields.io/badge/Node.js-5FA04E.svg?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js">
-    <img src="https://img.shields.io/badge/Vue.js-4FC08D.svg?style=for-the-badge&logo=vuedotjs&logoColor=white" alt="Vue.js">
-    <img src="https://img.shields.io/badge/PostgreSQL-4169E1.svg?style=for-the-badge&logo=PostgreSQL&logoColor=white" alt="PostgreSQL">
-    <img src="https://img.shields.io/badge/MongoDB-47A248.svg?style=for-the-badge&logo=MongoDB&logoColor=white" alt="MongoDB">
-    <img src="https://img.shields.io/badge/Redis-FF4438.svg?style=for-the-badge&logo=Redis&logoColor=white" alt="Redis">
-    <img src="https://img.shields.io/badge/SQLAlchemy-D71F00.svg?style=for-the-badge&logo=SQLAlchemy&logoColor=white" alt="SQLAlchemy">
-    <img src="https://img.shields.io/badge/Pydantic-E92063.svg?style=for-the-badge&logo=Pydantic&logoColor=white" alt="Pydantic">
-    <img src="https://img.shields.io/badge/NGINX-009639.svg?style=for-the-badge&logo=NGINX&logoColor=white" alt="NGINX">
-    <img src="https://img.shields.io/badge/Docker-2496ED.svg?style=for-the-badge&logo=Docker&logoColor=white" alt="Docker">
-    <img src="https://img.shields.io/badge/RabbitMQ-FF6600.svg?style=for-the-badge&logo=RabbitMQ&logoColor=white" alt="RabbitMQ">
-    <img src="https://img.shields.io/badge/Prometheus-E6522C.svg?style=for-the-badge&logo=Prometheus&logoColor=white" alt="Prometheus">
-    <img src="https://img.shields.io/badge/Grafana-F46800.svg?style=for-the-badge&logo=Grafana&logoColor=white" alt="Grafana">
-    <img src="https://img.shields.io/badge/Metabase-509EE3.svg?style=for-the-badge&logo=Metabase&logoColor=white" alt="Metabase">
-    <img src="https://img.shields.io/badge/YAML-CB171E.svg?style=for-the-badge&logo=YAML&logoColor=white" alt="YAML">
-    <img src="https://img.shields.io/badge/H3-1E54B7.svg?style=for-the-badge&logo=H3&logoColor=white" alt="H3">
-</p>
+**Project layout**
+- `backend/`: Python services, docker-compose orchestration, and infra definitions.
+	- `backend/gateway/`: FastAPI gateway service and API router (see [backend/gateway/src/main.py](backend/gateway/src/main.py#L1)).
+	- `backend/microservices/`: Independent microservices (user, restaurant, order, location, feedback, etc.).
+	- `backend/docker-compose.yaml`: convenience compose that builds gateway + microservices (see [backend/docker-compose.yaml](backend/docker-compose.yaml#L1)).
+- `ui/`: Vue.js single-page app (see [ui/package.json](ui/package.json#L1)).
 
-> FTGO is a scalable, microservice-based food ordering application built with Python (FastAPI) and Vue.js, designed following object-oriented design principles.
+Goals
+- Demonstrate a microservices architecture with a FastAPI gateway, asynchronous messaging, and a Vue.js frontend.
+- Provide local dev experience via Docker and per-service development workflows.
 
-**💎 You can use this project as a template to build your backend microservice project in Python 💎**
+Prerequisites
+- Docker & Docker Compose (v2+) for the easiest local run.
+- Python 3.10+ for local dev of backend services.
+- Node.js 16+ and npm or yarn for the UI.
 
-🔊 New features and technologies will be added soon!
-
----
-
-| **Source Code** | **Website** |
-|:-----------------|:------------|
-| <a href="https://github.com/deepmancer/full-stack-fastapi-ftgo" target="_blank">github.com/deepmancer/full-stack-fastapi-ftgo</a> | <a href="https://deepmancer.github.io/full-stack-fastapi-ftgo/" target="_blank">deepmancer.github.io/full-stack-fastapi-ftgo</a> |
-
----
-
-
-## 🔥 Technology Stack and Features
-
-- ⚡ [**FastAPI**](https://fastapi.tiangolo.com):
-    - 🔮 [pydantic](https://docs.pydantic.dev) for settings and request/response validation.
-    - 🔑 JWT middleware for secure authentication.
-    - 🚧 Permission manager for role-based access control on routes.
-    - 📛 Rate limiting for API protection.
-    - ⌚ RequestId, Timing, and many exciting middlewares!
-    - 🔒 Secure password hashing by default.
-    - 🌀 Customizable profilers with [Prometheus](https://prometheus.io/).
-
-- 🌱 [**MongoDB**](https://www.mongodb.com/): 
-  - Async client with [motor](https://github.com/mongodb/motor) and Object Document Mapping (ODM) with [beanie](https://beanie-odm.dev/).
-  - [mongo-motors](https://github.com/deepmancer/mongo-motors) package for singleton and managed connection.
-
-- 🧰 [**Redis**](https://redis.io/):
-  - Async operations for caching and session management.
-  - [redis-py](https://github.com/redis/redis-py) with [aredis-client](https://github.com/deepmancer/aredis-client).
-
-- 💾 **PostgreSQL**:
-  - Async client with [SQLAlchemy](https://github.com/sqlalchemy/sqlalchemy) ORM & automatic migrations with [alembic](https://github.com/sqlalchemy/alembic)..
-  - [asyncpg-client](https://github.com/deepmancer/asyncpg-client) as the session manager.
-
-- 🚀 [**RabbitMQ**](https://www.rabbitmq.com/):
-  - Utilizing [rabbitmq-rpc](https://github.com/deepmancer/rabbitmq-rpc) and [aio-pika](https://github.com/mosquito/aio-pika).
-  - No server-side implementation.
-
-- 🐋 [**Docker Compose**](https://www.docker.com):
-  - Containers for simplified deployment and scaling.
-
-- ✅ [**Pytest**](https://github.com/pytest-dev/pytest):
-  - Async tests with pytest and pytest-async.
-
-## **📂 GUI Management Tools**
-- 🔆 [**Grafana**](https://grafana.com/): Automatic metric dashboards on endpoints using [Prometheus](https://prometheus.io/).
-- 📉 [**Metabase**](https://www.metabase.com/): PostgreSQL/MongoDB analytics and reporting.
-- 📕 [**RedisInsight**](https://redis.io/insight/): Redis data visualization and management.
-- 🌿 [**Mongo-Express**](https://github.com/mongo-express/mongo-express): MongoDB admin interface.
-- 💥 [**RabbitMQ Management**](https://www.rabbitmq.com/docs/management): Visualizing and monitoring events.
- 
-These tools are configured and run via Docker in the `infra/admin/docker-compose.yaml`.
-
-## **Setup Instructions**
-
-### **Step 1: Create Docker Networks**
-
-Create Docker networks for backend and frontend services.
+Quick start (Docker)
+1. From repository root, bring up the backend services (gateway + microservices):
 
 ```bash
-docker network create --driver bridge backend-network
-docker network create --driver bridge frontend-network
+docker-compose -f backend/docker-compose.yaml up --build
 ```
 
-### **Step 2: Build and Run Infrastructure**
+2. The gateway listens on port `8000` by default (exposed in the compose file).
 
-Navigate to the infrastructure directory and start the services, including databases and GUI tools.
+Run the gateway locally (development)
+1. Create and activate a virtual environment.
+2. Install dependencies for the gateway (example):
 
 ```bash
-cd backend/infra
-docker compose up --build
+cd backend/gateway
+pip install -r requirements.txt
 ```
 
-#### **Infrastructure Layout:**
+3. Run the gateway with Uvicorn:
 
 ```bash
-backend/infra
-├── admin (Metabase, RedisInsight, Mongo-Express)
-├── mongo
-├── monitoring (Grafana, Prometheus)
-├── postgres
-├── rabbitmq (with the Management extension)
-└── redis
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### **Step 3: Build and Run Microservices**
-
-Navigate to the backend directory and start all microservices.
-
-```bash
-cd backend/
-docker compose up --build
-```
-
-## **Frontend Setup**
-
-The frontend is built with Vue.js for a dynamic and responsive user experience.
-
-### **Step 1: Install Dependencies**
-
-Navigate to the `ui/` directory and install the required packages.
+Run the UI (development)
+1. Install dependencies and run dev server:
 
 ```bash
-cd ui/
+cd ui
 npm install
-```
-
-### **Step 2: Start Development Server**
-
-Run the development server with hot-reloading enabled.
-
-```bash
 npm run serve
 ```
 
-## Interactive API Documentation
-![image](https://github.com/user-attachments/assets/ebfe2c0e-b9e0-4e01-b266-89b54776428c)
+Notes: The `ui` npm scripts use environment-variable syntax common on Unix (`export ...`) which may need adapting on Windows (use `set` or `cross-env`).
 
-## Admin Dashboards
-### Grafana ([localhost:3000](http://localhost:3000))
-![image](https://github.com/user-attachments/assets/cd867d32-b6fc-423b-a9a8-d2ed7c44d1d0)
+Testing
+- Many microservices include pytest configuration and unit tests under their `tests/` directories. Run tests per-service:
 
-### Metabase ([localhost:3030](http://localhost:3030))
-![image](https://github.com/user-attachments/assets/a6f962fa-ae6c-4d25-80ca-ed95837972e9)
+```bash
+cd backend/microservices/user
+pytest
+```
 
-### RedisInsight ([localhost:5540](http://localhost:5540))
-![image](https://github.com/user-attachments/assets/0e04ec30-8180-486d-bf7f-11c98f4476ae)
+Configuration
+- Services read configuration from environment variables and per-service `.env` files referenced by compose files. See `backend/docker-compose.yaml` for example environment variables and defaults.
 
-### RabbitMQ Management ([localhost:15673](http://localhost:15673))
-![image](https://github.com/user-attachments/assets/17532670-8b31-4b2d-b305-723b8ce49f77)
+Development pointers
+- Core gateway initialization is in `backend/gateway/src/main.py` which wires routers, instrumentation, and middleware.
+- Each microservice lives under `backend/microservices/<service_name>` and typically provides a `Dockerfile`, `requirements.txt`, and tests.
+- Database migrations (where present) use Alembic; check individual services for migration configs.
 
-### MongoDB Compass
-![image](https://github.com/user-attachments/assets/11be638a-6cd3-4f9c-ad84-eedda8bc4867)
+Contributing
+- Open an issue or submit a PR. When adding a new microservice:
+	- Add a folder under `backend/microservices/` with a `Dockerfile` and `requirements.txt`.
+	- Add build/service entries to `backend/docker-compose.yaml` (if you want compose convenience).
+
+Troubleshooting
+- If services fail to start, check logs for missing environment variables and verify dependent infra (Postgres, RabbitMQ, Redis) are running.
+- For Windows-specific issues with npm scripts, replace `export VAR=...` with `set VAR=...` or use `cross-env`.
+
+What's next
+- I scanned the gateway, the top-level `backend/docker-compose.yaml`, and the UI `package.json` to generate this README. I can expand the README with per-service examples, architecture diagrams, or a step-by-step local development guide — tell me what you'd like next.
